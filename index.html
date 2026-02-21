@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happiers | The Mystery Boutique</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff007a;
+            --accent: #00d2ff;
+            --glass: rgba(255, 255, 255, 0.92);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(-45deg, #7000ff, #ff007a, #00d2ff, #ff8a00);
+            background-size: 400% 400%;
+            animation: gradientBG 12s ease infinite;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Light Bokeh Gestures */
+        .bokeh {
+            position: absolute;
+            width: 100%; height: 100%; top: 0; left: 0; z-index: -1;
+            overflow: hidden; pointer-events: none;
+        }
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            filter: blur(50px);
+            animation: float 15s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(110vh) translateX(0); opacity: 0; }
+            50% { opacity: 0.6; }
+            100% { transform: translateY(-20vh) translateX(50px); opacity: 0; }
+        }
+
+        .container {
+            background: var(--glass);
+            backdrop-filter: blur(30px);
+            border-radius: 40px;
+            padding: 40px;
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.5);
+            position: absolute;
+            transition: all 0.7s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        h1 { font-family: 'Playfair Display', serif; font-size: 2.6rem; margin: 0; color: #1a1a1a; letter-spacing: -1px; }
+        p { font-size: 0.95rem; color: #444; margin-bottom: 20px; }
+
+        input, select, textarea {
+            width: 100%; padding: 16px; margin: 10px 0; border-radius: 15px;
+            border: 2px solid #f0f0f0; background: white; font-family: inherit;
+            box-sizing: border-box; outline: none; transition: 0.3s;
+        }
+
+        input:focus { border-color: var(--primary); }
+
+        .btn-vibrant {
+            background: linear-gradient(135deg, #ff007a, #7000ff);
+            color: white; border: none; padding: 18px; font-size: 1.1rem;
+            font-weight: 600; border-radius: 50px; cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255, 0, 122, 0.3); width: 100%; margin-top: 10px;
+        }
+
+        .btn-vibrant:hover { transform: scale(1.03); filter: brightness(1.1); }
+
+        .hidden { display: none; opacity: 0; transform: translateY(20px); }
+        .visible { display: block; opacity: 1; transform: translateY(0); animation: fadeIn 0.6s forwards; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        /* Mystery Boxes */
+        .mystery-grid { display: flex; justify-content: center; gap: 15px; margin: 20px 0; }
+        .mystery-box {
+            width: 90px; height: 90px; background: linear-gradient(135deg, #ffd7e5, #ffffff);
+            border: 2px dashed var(--primary); border-radius: 20px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; cursor: pointer; transition: 0.4s;
+        }
+        .mystery-box:hover { transform: rotate(10deg) scale(1.1); background: #fff; }
+        .revealed { background: #fff0f5 !important; border-style: solid !important; animation: pop 0.5s forwards; }
+
+        @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+
+        .product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
+        .product-card { background: white; padding: 5px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .product-card img { width: 100%; border-radius: 12px; height: 90px; object-fit: cover; }
+    </style>
+</head>
+<body>
+
+    <div class="bokeh" id="bokehContainer"></div>
+
+    <div class="container visible" id="p1">
+        <h1>Happiers</h1>
+        <p>Curating Elegance for Your Soul</p>
+        <button class="btn-vibrant" onclick="start()">Experience Now</button>
+    </div>
+
+    <div class="container hidden" id="p2">
+        <h2>Identity</h2>
+        <input type="text" id="uName" placeholder="Full Name">
+        <input type="email" id="uEmail" placeholder="Email Address">
+        <select id="uTitle">
+            <option value="">Select Title</option>
+            <option value="Lady">Elegant Lady</option>
+            <option value="Gentleman">Sophisticated Gentleman</option>
+            <option value="Guest">Esteemed Guest</option>
+        </select>
+        <button class="btn-vibrant" onclick="checkReg()">Next Step</button>
+    </div>
+
+    <div class="container hidden" id="p3">
+        <h2>Aura Scan</h2>
+        <p>If you were a gemstone today, which one speaks to you?</p>
+        <select id="vibeGem">
+            <option value="">Choose a Stone</option>
+            <option value="happy">Sparkling Diamond 💎</option>
+            <option value="neutral">Deep Sapphire 💙</option>
+            <option value="low">Soft Rose Quartz 🌸</option>
+        </select>
+        <p>Your ideal morning atmosphere:</p>
+        <select id="vibeAtm">
+            <option value="">Choose a Vibe</option>
+            <option value="happy">Golden Sun & Ocean Breeze 🌊</option>
+            <option value="neutral">Morning Mist & Jazz ☁️</option>
+            <option value="low">Warm Blanket & Candlelight 🕯️</option>
+        </select>
+        <button class="btn-vibrant" onclick="analyze()">Analyze Mind</button>
+    </div>
+
+    <div class="container hidden" id="p4">
+        <h2 id="auraTitle">Mind Analysis Complete</h2>
+        <p id="auraMsg"></p>
+        <p style="font-weight: 600;">Choose one Surprise Mystery Box:</p>
+        <div class="mystery-grid">
+            <div class="mystery-box" onclick="revealGift(this)">❓</div>
+            <div class="mystery-box" onclick="revealGift(this)">❓</div>
+            <div class="mystery-box" onclick="revealGift(this)">❓</div>
+        </div>
+        <div id="surpriseResult" style="font-weight: 600; color: var(--primary); margin-bottom: 15px;"></div>
+        
+        <div id="feedbackDiv" class="hidden">
+            <textarea id="uFeed" placeholder="How did this experience make you feel?"></textarea>
+            <button class="btn-vibrant" onclick="goFinal()">Claim My Surprise</button>
+        </div>
+    </div>
+
+    <div class="container hidden" id="p5">
+        <h1>For You ✨</h1>
+        <div class="product-grid">
+            <div class="product-card"><img src="https://images.unsplash.com/photo-1541643600914-78b084683601?w=200"></div>
+            <div class="product-card"><img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200"></div>
+            <div class="product-card"><img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=200"></div>
+        </div>
+        <p style="margin-top: 20px; font-weight: 600; font-style: italic;">Thank you for shopping with us!</p>
+    </div>
+
+    <script>
+        const synth = window.speechSynthesis;
+        let userMood = "";
+
+        function createBokeh() {
+            const container = document.getElementById('bokehContainer');
+            for(let i=0; i<12; i++) {
+                let b = document.createElement('div');
+                b.className = 'bubble';
+                let size = Math.random() * 250 + 100;
+                b.style.width = size + 'px'; b.style.height = size + 'px';
+                b.style.left = Math.random() * 100 + 'vw';
+                b.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                b.style.animationDelay = (Math.random() * 5) + 's';
+                container.appendChild(b);
+            }
+        }
+        createBokeh();
+
+        function speak(text) {
+            synth.cancel();
+            const msg = new SpeechSynthesisUtterance(text);
+            const voices = synth.getVoices();
+            msg.voice = voices.find(v => v.name.includes('Female') || v.name.includes('Samantha') || v.name.includes('Google UK')) || voices[0];
+            msg.pitch = 1.2; msg.rate = 0.95;
+            synth.speak(msg);
+        }
+
+        function nav(h, s) {
+            document.getElementById(h).classList.remove('visible');
+            document.getElementById(h).classList.add('hidden');
+            setTimeout(() => {
+                document.getElementById(h).style.display = 'none';
+                document.getElementById(s).style.display = 'block';
+                setTimeout(() => document.getElementById(s).classList.add('visible'), 50);
+            }, 600);
+        }
+
+        function start() {
+            speak("Welcome to Happiers. Let us discover what your mind desires today.");
+            nav('p1', 'p2');
+        }
+
+        function checkReg() {
+            const name = document.getElementById('uName').value;
+            const email = document.getElementById('uEmail').value;
+            const title = document.getElementById('uTitle').value;
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if(!name || !title) { alert("Please complete your identity."); return; }
+            if(!emailPattern.test(email)) {
+                alert("Please enter a valid email address.");
+                speak("We need a proper email address to proceed, guest.");
+                return;
+            }
+            speak(`Exquisite. ${title} ${name}, let us look into your aura.`);
+            nav('p2', 'p3');
+        }
+
+        function analyze() {
+            const g = document.getElementById('vibeGem').value;
+            const a = document.getElementById('vibeAtm').value;
+            const name = document.getElementById('uName').value;
+
+            if(!g || !a) { alert("Please choose your vibes."); return; }
+
+            const t = document.getElementById('auraTitle');
+            const msg = document.getElementById('auraMsg');
+
+            if(g === 'happy' && a === 'happy') {
+                userMood = "happy";
+                t.innerText = "Radiant Mindset";
+                msg.innerText = `You are flourishing, ${name}! Your heart is full of sunshine. We admire your brilliance.`;
+                speak(`You have a radiant mind, ${name}. I truly appreciate your positive vibration.`);
+            } else if (g === 'low' || a === 'low') {
+                userMood = "low";
+                t.innerText = "Gentle Serenity";
+                msg.innerText = `You are in a peaceful, quiet moment, ${name}. Remember, you are a masterpiece, and we are here to brighten your path.`;
+                speak(`I can feel you are in a quiet space today, ${name}. But don't forget, you are incredible and things will feel much brighter soon.`);
+            } else {
+                userMood = "neutral";
+                t.innerText = "Sophisticated Balance";
+                msg.innerText = `You are perfectly centered, ${name}. A calm soul leads to a beautiful life.`;
+                speak(`You are perfectly balanced today, ${name}. Very sophisticated.`);
+            }
+            nav('p3', 'p4');
+        }
+
+        function revealGift(el) {
+            if(el.classList.contains('revealed')) return;
+            
+            // Only allow one selection
+            document.querySelectorAll('.mystery-box').forEach(box => {
+                box.style.pointerEvents = 'none';
+                box.innerText = "🗝️";
+            });
+
+            el.classList.add('revealed');
+            const result = document.getElementById('surpriseResult');
+            let gift = "";
+
+            if(userMood === "happy") {
+                gift = "Surprise: 20% Diamond Discount Voucher! 💎";
+                el.innerText = "🎉";
+            } else if (userMood === "low") {
+                gift = "Surprise: A Cozy Premium Comfort Hamper! 🌸";
+                el.innerText = "🎁";
+            } else {
+                gift = "Surprise: A Luxury Gold Coupon! 🎟️";
+                el.innerText = "✨";
+            }
+
+            result.innerText = gift;
+            speak(`Surprise! Based on your mind analysis, you have unlocked ${gift}.`);
+            document.getElementById('feedbackDiv').classList.remove('hidden');
+            document.getElementById('feedbackDiv').classList.add('visible');
+        }
+
+        function goFinal() {
+            if(!document.getElementById('uFeed').value) { alert("Please leave your feedback."); return; }
+            speak("Thank you for your feedback. These items were hand-picked for your current vibration.");
+            nav('p4', 'p5');
+        }
+
+        window.speechSynthesis.onvoiceschanged = () => {};
+    </script>
+</body>
+</html>
